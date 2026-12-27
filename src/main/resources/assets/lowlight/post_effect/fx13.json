@@ -1,8 +1,23 @@
 {
   "targets": {
-    "swap": {}
+    "swap": {},
+    "sun": {
+      "width": 1,
+      "height": 1
+    }
   },
   "passes": [
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "lowlight:post/sun",
+      "inputs": [
+        {
+          "sampler_name": "In",
+          "target": "minecraft:main"
+        }
+      ],
+      "output": "sun"
+    },
     {
       "vertex_shader": "minecraft:core/screenquad",
       "fragment_shader": "lowlight:post/fx13",
@@ -10,6 +25,10 @@
         {
           "sampler_name": "In",
           "target": "minecraft:main"
+        },
+        {
+          "sampler_name": "Sun",
+          "target": "sun"
         }
       ],
       "output": "swap"
