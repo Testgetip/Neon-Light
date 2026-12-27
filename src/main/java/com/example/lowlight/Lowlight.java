@@ -6,7 +6,6 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.client.KeyMapping;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.lwjgl.glfw.GLFW;
 
@@ -18,29 +17,25 @@ public class Lowlight implements ClientModInitializer {
         config = Config.load();
         KeyMapping.Category category = KeyMapping.Category.register(
                 Identifier.fromNamespaceAndPath("lowlight", "main"));
-        KeyMapping toggle = KeyBindingHelper.registerKeyBinding(new KeyMapping(
-                "key.lowlight.tsr", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, category));
-
-        KeyMapping colorKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
-                "key.lowlight.color", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G, category));
-        Identifier color = Identifier.fromNamespaceAndPath("lowlight", "color");
-        boolean[] colorOn = { true };
+        KeyMapping menu = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+                "key.lowlight.menu", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, category));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            while (colorKey.consumeClick()) {
-                colorOn[0] = !colorOn[0];
-                if (!colorOn[0]) client.gameRenderer.clearPostEffect();
+            while (menu.consumeClick()) {
+                client.setScreen(new NeonScreen());
             }
-            if (colorOn[0] && client.level != null && !color.equals(client.gameRenderer.currentPostEffect())) {
-                ((GameRendererAccessor) client.gameRenderer).lowlight$setPostEffect(color);
-            }
-            while (toggle.consumeClick()) {
-                config.tsr = !config.tsr;
-                config.save();
-                if (client.player != null) {
-                    client.player.displayClientMessage(Component.literal(
-                            "TSR setting: " + (config.tsr ? "on" : "off") + " (not rendering yet)"), true);
+            if (client.level == null) return;
+            int n = (config.glow ? 1 : 0) + (config.colors ? 2 : 0) + (config.vignette ? 4 : 0);
+            Identifier current = client.gameRenderer.currentPostEffect();
+            if (n == 0) {
+                if (current != null && current.getNamespace().equals("lowlight")) {
+                    client.gameRenderer.clearPostEffect();
                 }
+                return;
+            }
+            Identifier wanted = Identifier.fromNamespaceAndPath("lowlight", "fx" + n);
+            if (!wanted.equals(current)) {
+                ((GameRendererAccessor) client.gameRenderer).lowlight$setPostEffect(wanted);
             }
         });
     }
