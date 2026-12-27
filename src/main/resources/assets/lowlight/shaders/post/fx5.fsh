@@ -10,10 +10,11 @@ void main() {
     for (int i = 0; i < 8; i++) {
         float a = float(i) * 0.785398;
         vec2 dir = vec2(cos(a), sin(a)) * t;
-        glow += max(texture(InSampler, texCoord + dir * 2.0).rgb - 0.7, 0.0);
-        glow += max(texture(InSampler, texCoord + dir * 4.0).rgb - 0.7, 0.0);
+        glow += max(texture(InSampler, texCoord + dir * 2.0).rgb - 0.62, 0.0);
+        glow += max(texture(InSampler, texCoord + dir * 4.0).rgb - 0.62, 0.0);
     }
-    c += glow / 16.0 * 1.4;
+    c += glow / 16.0 * 3.0;
+    c *= 1.06;
     c *= 1.0 - smoothstep(0.4, 0.8, distance(texCoord, vec2(0.5))) * 0.3;
     fragColor = vec4(clamp(c, 0.0, 1.0), 1.0);
 }

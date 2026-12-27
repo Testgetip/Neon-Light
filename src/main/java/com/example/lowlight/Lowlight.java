@@ -25,7 +25,8 @@ public class Lowlight implements ClientModInitializer {
                 client.setScreen(new NeonScreen());
             }
             if (client.level == null) return;
-            int n = (config.glow ? 1 : 0) + (config.colors ? 2 : 0) + (config.vignette ? 4 : 0);
+            int n = (config.glow ? 1 : 0) + (config.colors ? 2 : 0) + (config.vignette ? 4 : 0)
+                    + (config.godRays ? 8 : 0);
             Identifier current = client.gameRenderer.currentPostEffect();
             if (n == 0) {
                 if (current != null && current.getNamespace().equals("lowlight")) {

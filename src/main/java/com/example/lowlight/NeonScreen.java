@@ -17,8 +17,9 @@ public class NeonScreen extends Screen {
         add(0, "Neon Glow", () -> c.glow, () -> c.glow = !c.glow);
         add(1, "Vivid Colors", () -> c.colors, () -> c.colors = !c.colors);
         add(2, "Vignette", () -> c.vignette, () -> c.vignette = !c.vignette);
+        add(3, "God Rays", () -> c.godRays, () -> c.godRays = !c.godRays);
         addRenderableWidget(Button.builder(Component.literal("Done"), b -> onClose())
-                .bounds(width / 2 - 90, height / 4 + 90, 180, 20).build());
+                .bounds(width / 2 - 90, height / 4 + 102, 180, 20).build());
     }
 
     private void add(int row, String name, BooleanSupplier value, Runnable flip) {

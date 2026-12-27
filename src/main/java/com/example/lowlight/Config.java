@@ -10,6 +10,7 @@ public class Config {
     public boolean glow = true;
     public boolean colors = true;
     public boolean vignette = true;
+    public boolean godRays = true;
 
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("lowlight.json");

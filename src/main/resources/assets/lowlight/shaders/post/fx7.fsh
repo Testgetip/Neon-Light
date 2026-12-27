@@ -10,10 +10,11 @@ void main() {
     for (int i = 0; i < 8; i++) {
         float a = float(i) * 0.785398;
         vec2 dir = vec2(cos(a), sin(a)) * t;
-        glow += max(texture(InSampler, texCoord + dir * 2.0).rgb - 0.7, 0.0);
-        glow += max(texture(InSampler, texCoord + dir * 4.0).rgb - 0.7, 0.0);
+        glow += max(texture(InSampler, texCoord + dir * 2.0).rgb - 0.62, 0.0);
+        glow += max(texture(InSampler, texCoord + dir * 4.0).rgb - 0.62, 0.0);
     }
-    c += glow / 16.0 * 1.4;
+    c += glow / 16.0 * 3.0;
+    c *= 1.06;
     float luma = dot(c, vec3(0.299, 0.587, 0.114));
     c = mix(vec3(luma), c, 1.2);
     c = (c - 0.5) * 1.1 + 0.5;
