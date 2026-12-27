@@ -5,6 +5,18 @@
   "name": "Lowlight",
   "description": "Lightweight graphics mod for low-end PCs.",
   "environment": "client",
-  "entrypoints": { "client": ["com.example.lowlight.Lowlight"] },
-  "depends": { "minecraft": "1.21.11", "fabricloader": ">=0.18.0", "fabric-api": "*", "java": ">=21" }
+  "entrypoints": {
+    "client": [
+      "com.example.lowlight.Lowlight"
+    ]
+  },
+  "depends": {
+    "minecraft": "1.21.11",
+    "fabricloader": ">=0.18.0",
+    "fabric-api": "*",
+    "java": ">=21"
+  },
+  "mixins": [
+    "lowlight.mixins.json"
+  ]
 }
