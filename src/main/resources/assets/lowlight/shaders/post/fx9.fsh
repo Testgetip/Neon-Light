@@ -3,27 +3,36 @@ uniform sampler2D InSampler;
 in vec2 texCoord;
 out vec4 fragColor;
 
+// Only near-white light counts, so blue sky does not glow
+float bright(vec2 uv) {
+    vec3 s = texture(InSampler, uv).rgb;
+    return smoothstep(0.86, 1.0, min(s.r, min(s.g, s.b)));
+}
+
 void main() {
     vec3 c = texture(InSampler, texCoord).rgb;
-    vec2 t = 2.5 / vec2(textureSize(InSampler, 0));
-    vec3 glow = vec3(0.0);
-    for (int i = 0; i < 8; i++) {
-        float a = float(i) * 0.785398;
-        vec2 dir = vec2(cos(a), sin(a)) * t;
-        glow += max(texture(InSampler, texCoord + dir * 2.0).rgb - 0.62, 0.0);
-        glow += max(texture(InSampler, texCoord + dir * 4.0).rgb - 0.62, 0.0);
-    }
-    c += glow / 16.0 * 3.0;
-    c *= 1.06;
-    vec2 stepUv = (vec2(0.5, 0.95) - texCoord) / 24.0;
-    vec2 pos = texCoord;
-    float light = 0.0, weight = 1.0;
+    vec3 light = vec3(0.0);
+    vec2 px = 1.0 / vec2(textureSize(InSampler, 0));
+    float g = 0.0, total = 0.0;
     for (int i = 0; i < 24; i++) {
-        pos += stepUv;
-        float b = dot(texture(InSampler, pos).rgb, vec3(0.299, 0.587, 0.114));
-        light += max(b - 0.6, 0.0) * weight;
-        weight *= 0.94;
+        float r = sqrt((float(i) + 0.5) / 24.0);
+        float a = float(i) * 2.39996;
+        float w = 1.0 - r * 0.7;
+        g += bright(texCoord + vec2(cos(a), sin(a)) * r * 14.0 * px) * w;
+        total += w;
     }
-    c += vec3(1.0, 0.86, 0.6) * light * 0.12;
+    light += vec3(1.0, 0.95, 0.85) * (g / total) * 0.3;
+    vec2 stepUv = (vec2(0.5, 0.95) - texCoord) / 32.0;
+    float noise = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+    vec2 pos = texCoord + stepUv * noise;
+    float ray = 0.0, weight = 1.0;
+    for (int i = 0; i < 32; i++) {
+        ray += bright(pos) * weight;
+        pos += stepUv;
+        weight *= 0.95;
+    }
+    light += vec3(1.0, 0.85, 0.6) * (ray / 16.0) * 0.18;
+    c = clamp(c, 0.0, 1.0);
+    c += light * (1.0 - c);
     fragColor = vec4(clamp(c, 0.0, 1.0), 1.0);
 }

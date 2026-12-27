@@ -3,21 +3,30 @@ uniform sampler2D InSampler;
 in vec2 texCoord;
 out vec4 fragColor;
 
+// Only near-white light counts, so blue sky does not glow
+float bright(vec2 uv) {
+    vec3 s = texture(InSampler, uv).rgb;
+    return smoothstep(0.86, 1.0, min(s.r, min(s.g, s.b)));
+}
+
 void main() {
     vec3 c = texture(InSampler, texCoord).rgb;
-    float luma = dot(c, vec3(0.299, 0.587, 0.114));
-    c = mix(vec3(luma), c, 1.2);
-    c = (c - 0.5) * 1.1 + 0.5;
-    c *= vec3(1.06, 1.01, 0.93);
-    vec2 stepUv = (vec2(0.5, 0.95) - texCoord) / 24.0;
-    vec2 pos = texCoord;
-    float light = 0.0, weight = 1.0;
-    for (int i = 0; i < 24; i++) {
+    vec3 light = vec3(0.0);
+    vec2 stepUv = (vec2(0.5, 0.95) - texCoord) / 32.0;
+    float noise = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+    vec2 pos = texCoord + stepUv * noise;
+    float ray = 0.0, weight = 1.0;
+    for (int i = 0; i < 32; i++) {
+        ray += bright(pos) * weight;
         pos += stepUv;
-        float b = dot(texture(InSampler, pos).rgb, vec3(0.299, 0.587, 0.114));
-        light += max(b - 0.6, 0.0) * weight;
-        weight *= 0.94;
+        weight *= 0.95;
     }
-    c += vec3(1.0, 0.86, 0.6) * light * 0.12;
+    light += vec3(1.0, 0.85, 0.6) * (ray / 16.0) * 0.18;
+    float luma = dot(c, vec3(0.299, 0.587, 0.114));
+    c = mix(vec3(luma), c, 1.1);
+    c = mix(c, c * c * (3.0 - 2.0 * c), 0.2);
+    c *= vec3(1.02, 1.0, 0.97);
+    c = clamp(c, 0.0, 1.0);
+    c += light * (1.0 - c);
     fragColor = vec4(clamp(c, 0.0, 1.0), 1.0);
 }

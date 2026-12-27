@@ -1,7 +1,7 @@
 plugins {
     id 'fabric-loom' version "${loom_version}"
 }
-version = '0.3.0'
+version = '0.4.0'
 group = 'com.example'
 dependencies {
     minecraft "com.mojang:minecraft:${minecraft_version}"
